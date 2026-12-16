@@ -1,16 +1,9 @@
-<% current_children = children[link.id] %>
+<% current_children = children[link.id] || [] %>
 <% mobile ||= false %>
-<%
-link_cls = %w(button button__text menu__bar-element--link)
-link_aria = {}
-if link.current?(request.fullpath)
-  link_cls << "active-link"
-  link_aria[:current] = "page"
-end
-%>
+<% link_cls = %w(button button__text menu__bar-element--link) %>
 
 <li class="<%= mobile ? "submenu-element-mobile" : "submenu-element" %>">
-  <%= link_to translated_attribute(link.href), target: link.target.presence, class: link_cls.join(" "), aria: link_aria do %>
+  <%= link_to translated_attribute(link.href), target: link.target.presence, class: link_cls.join(" ") do %>
     <span><%= translated_attribute(link.title) %></span>
   <% end %>
 

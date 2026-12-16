@@ -1,13 +1,36 @@
-<% current_children = children[link.id] %>
+<% current_children = children[link.id] || [] %>
 <% mobile ||= false %>
 <%
+locale_prefix = %r{\A/#{I18n.locale}(?=/|\z)}
+
+normalize_path = lambda do |path|
+  path = path.to_s.sub(/[?#].*\z/, "").sub(locale_prefix, "").chomp("/")
+  path.presence || "/"
+end
+
+current_path = normalize_path.call(request.path)
+
+path_active = lambda do |href|
+  href = href.to_s
+  next false unless href.start_with?("/")
+  next false if href.match?(/[?#]/)
+
+  link_path = normalize_path.call(href)
+  next current_path == "/" if link_path == "/"
+
+  current_path == link_path || current_path.start_with?("#{link_path}/")
+end
+
+href = translated_attribute(link.href).to_s
+href = "/#{I18n.locale}#{href}" if href.start_with?("/") && !href.start_with?("/#{I18n.locale}/")
+
 attrs = {class: mobile ? "menu__bar-mobile" : "menu__bar-element"}
 attrs[:data] = {submenu: true} if current_children.present?
 
 link_cls = %w(button button__text menu__bar-element--link)
 link_aria = {}
 
-if link.current?(request.fullpath) || current_children && current_children.any? { |child| child.current?(request.fullpath) }
+if path_active.call(translated_attribute(link.href)) || current_children.any? { |child| path_active.call(translated_attribute(child.href)) }
   link_cls << "active-link"
   link_aria[:current] = "page"
 end
@@ -15,7 +38,7 @@ end
 
 <%= content_tag(:div, **attrs) do %>
   <div class="<%= mobile ? "menu-element-mobile" : "menu-element" %>">
-    <%= link_to translated_attribute(link.href), target: link.target.presence, class: link_cls.join(" "), aria: link_aria do %>
+    <%= link_to href, target: link.target.presence, class: link_cls.join(" "), aria: link_aria do %>
       <span><%= translated_attribute(link.title) %></span>
     <% end %>
 
