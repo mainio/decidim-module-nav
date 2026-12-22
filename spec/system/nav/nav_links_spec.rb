@@ -6,7 +6,7 @@ describe "Menu" do
   let!(:organization) { create(:organization, enable_omnipresent_banner: true, available_locales: [:en, :ca, :es]) }
   let!(:participatory_space) { create(:participatory_process, :with_steps, organization:) }
   let(:nav_link) { Decidim::Nav::Link.first }
-  let(:link) { translated(nav_link.href) }
+  let(:link) { "/en#{translated(nav_link.href)}" }
 
   before do
     Decidim::Nav::Link.create!(
